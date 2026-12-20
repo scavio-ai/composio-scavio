@@ -4,6 +4,11 @@
 
 Scavio is a single Search API over 31 platforms -- Google, YouTube, Amazon, Walmart, eBay, Target, Home Depot, Reddit, TikTok, TikTok Shop, Instagram, X, LinkedIn, Threads, Kuaishou, Zillow, Redfin, Booking.com, Airbnb, Tripadvisor, Yelp, Indeed, Glassdoor, the Apple App Store, Google Play, SEC EDGAR, Companies House, G2, Capterra, Google Ads Transparency and the Meta Ad Library -- plus `extract`, which reads any URL as Markdown, plain text or raw HTML, and the website tools that map a site's URLs, crawl a whole site, or extract a list of pages in one job. This package exposes **195 tools covering every live Scavio endpoint** as a Composio custom toolkit, so your agents can pull structured, up-to-date results across any Composio-supported framework (OpenAI, Anthropic, LangChain, CrewAI, and more).
 
+> **New in 0.7.0: every Scavio endpoint.** `build_scavio_agent_toolkit()` adds three tools
+> (`SEARCH_TOOLS`, `GET_TOOL_DETAILS`, `CALL_TOOL`) that reach all 2,400+ endpoints on 337
+> platforms, and `build_scavio_platform_toolkit(["costco", "walmart"])` adds every endpoint
+> of the platforms you name as its own tool. See [Every endpoint](#every-endpoint-agent-tools-and-platform-tools).
+
 > **New in 0.5.0: map, crawl and batch (opt-in).** `enable_crawl=True` adds
 > `SCAVIO_MAP_WEBSITE`, `SCAVIO_CRAWL_WEBSITE`, `SCAVIO_CRAWL_STATUS`,
 > `SCAVIO_BATCH_EXTRACT` and `SCAVIO_BATCH_STATUS`. Off by default, because a
@@ -154,6 +159,27 @@ limits (pages per crawl / active jobs / URLs per batch): Free 10/1/10, PAYG
 Growth 10,000/10/1,000. Webhooks, idempotency keys and cancellation are on the
 [REST API](https://scavio.dev/docs/extract) and the `scavio` SDK
 (`client.extract.cancel_crawl(...)`), not exposed as agent tools.
+
+## Every endpoint: agent tools and platform tools
+
+`build_scavio_toolkit()` covers 34 platforms with hand-written tools. Two more toolkits reach every Scavio endpoint (2,400+ on 337 platforms), from the tool list bundled with the `scavio` package. Pass them alongside it or on their own:
+
+```python
+from composio import Composio
+from composio_scavio import build_scavio_agent_toolkit, build_scavio_platform_toolkit
+
+session = Composio().create(
+    user_id="user_1",
+    experimental={"custom_toolkits": [
+        # Three tools that reach all of them: SEARCH_TOOLS, GET_TOOL_DETAILS, CALL_TOOL.
+        build_scavio_agent_toolkit(),
+        # Every endpoint of a few platforms as its own tool: SCAVIO_COSTCO_GAS, ...
+        build_scavio_platform_toolkit(["costco", "walmart"]),
+    ]},
+)
+```
+
+Searching and reading a tool's details are free; calling a tool bills that endpoint's credits, stated in its description. An input the API refuses comes back with the tool's schema and is not charged, and errors come back as `{"error": ...}`. Keep platform lists short: each tool's definition is sent to the model, which is what the three agent tools avoid.
 
 ## Tools
 

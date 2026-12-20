@@ -22,7 +22,7 @@ class _Recorder:
         return _call
 
 
-# The 31 SDK namespaces, plus two pseudo-providers on the callable
+# The 34 SDK namespaces, plus two pseudo-providers on the callable
 # client.extract namespace: "extract" (client.extract(url), one page) and
 # "crawl" (client.extract.map / .crawl / .crawl_status / .batch / .batch_status).
 _NAMESPACES = (
@@ -31,12 +31,12 @@ _NAMESPACES = (
     "ebay", "target", "home_depot", "zillow", "booking", "tripadvisor",
     "indeed", "airbnb", "glassdoor", "yelp", "app_store", "google_play",
     "sec", "redfin", "companies_house", "g2", "capterra", "google_ads",
-    "meta_ads",
+    "meta_ads", "heb", "kroger", "decathlon",
 )
 _PROVIDERS = _NAMESPACES + ("extract", "crawl")
 
 # Tool count per provider, and therefore the coverage contract of this package.
-# Total = 195 = every live Scavio endpoint (190 platform + extract tools, plus the
+# Total = 202 (197 platform + extract tools, plus the
 # 5 website tools: map, crawl, crawl status, batch, batch status; the deprecated
 # /youtube/metadata alias and the 5 retired LinkedIn endpoints are never
 # registered, and job cancellation is left to the SDK/REST API).
@@ -72,6 +72,9 @@ EXPECTED_COUNTS = {
     "capterra": 3,
     "google_ads": 3,
     "meta_ads": 3,
+    "heb": 3,
+    "kroger": 2,
+    "decathlon": 2,
     "extract": 1,
     "crawl": 5,
 }
@@ -82,7 +85,7 @@ OPT_IN = (
     "threads", "kuaishou", "ebay", "target", "home_depot", "zillow", "booking",
     "tripadvisor", "indeed", "airbnb", "glassdoor", "yelp", "app_store",
     "google_play", "sec", "redfin", "companies_house", "g2", "capterra",
-    "google_ads", "meta_ads", "crawl",
+    "google_ads", "meta_ads", "heb", "kroger", "decathlon", "crawl",
 )
 DEFAULT_ON = tuple(p for p in _PROVIDERS if p not in OPT_IN)
 
@@ -136,7 +139,7 @@ def _sample(annotation):
 def test_all_tools_register(monkeypatch):
     toolkit = _build(monkeypatch, all=True)
     slugs = [t.slug for t in toolkit.tools]
-    assert len(slugs) == 195, len(slugs)
+    assert len(slugs) == 202, len(slugs)
     assert len(set(slugs)) == len(slugs), "slugs must be unique"
     assert all(s.startswith("SCAVIO_") for s in slugs)
 
@@ -145,7 +148,7 @@ def test_per_provider_coverage(monkeypatch):
     """Every provider registers exactly the number of tools it has live endpoints."""
     actual = {p: len(_only(monkeypatch, p).tools) for p in _PROVIDERS}
     assert actual == EXPECTED_COUNTS
-    assert sum(actual.values()) == 195
+    assert sum(actual.values()) == 202
 
 
 def test_the_new_verticals_are_opt_in(monkeypatch):
@@ -700,7 +703,8 @@ def test_heb_store_id_is_forwarded(monkeypatch):
 
     monkeypatch.setattr(tools_mod, "ScavioClient", _HebClient)
     flags = {f"enable_{p}": False for p in _PROVIDERS}
-    toolkit = build_scavio_toolkit(api_key="test", enable_heb=True, **flags)
+    flags["enable_heb"] = True
+    toolkit = build_scavio_toolkit(api_key="test", **flags)
     by_slug = {t.slug: t for t in toolkit.tools}
 
     search = by_slug["SCAVIO_HEB_SEARCH"]
