@@ -9,4 +9,4 @@ __all__ = [
     "build_scavio_platform_toolkit",
     "scavio_tool_name",
 ]
-__version__ = "0.7.0"
+__version__ = "0.7.1"
